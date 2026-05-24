@@ -1,0 +1,13 @@
+{
+  "name": "croncoco-railway-template",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Railway starter app with webhook endpoints ready to schedule from CronCoco.",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
