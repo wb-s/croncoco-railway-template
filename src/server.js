@@ -50,6 +50,14 @@ function getPublicBaseUrl(req) {
   return `${protocol}://${host}`;
 }
 
+function normalizePath(pathname) {
+  if (pathname.length > 1 && pathname.endsWith("/")) {
+    return pathname.slice(0, -1);
+  }
+
+  return pathname;
+}
+
 function readJsonBody(req) {
   return new Promise((resolve, reject) => {
     let raw = "";
@@ -195,13 +203,14 @@ async function handleWebhook(req, res, job) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+  const pathname = normalizePath(url.pathname);
 
-  if (req.method === "GET" && url.pathname === "/") {
+  if (req.method === "GET" && pathname === "/") {
     sendHtml(res, 200, renderHome(req));
     return;
   }
 
-  if (req.method === "GET" && url.pathname === "/health") {
+  if (req.method === "GET" && pathname === "/health") {
     sendJson(res, 200, {
       ok: true,
       service: "croncoco-railway-template",
@@ -211,7 +220,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const job = webhookJobs.get(url.pathname);
+  const job = webhookJobs.get(pathname);
   if (req.method === "POST" && job) {
     await handleWebhook(req, res, job);
     return;
@@ -220,6 +229,8 @@ const server = http.createServer(async (req, res) => {
   sendJson(res, 404, {
     ok: false,
     error: "Not found",
+    method: req.method,
+    requestedPath: url.pathname,
     availableWebhooks: Array.from(webhookJobs.keys())
   });
 });
